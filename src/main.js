@@ -83,7 +83,7 @@ for (const f of all('form.join')) f.onsubmit = async e => {
   e.preventDefault(); const inp = f.querySelector('[type=email]'), btn = f.querySelector('button'), err = f.querySelector('.err'), mail = inp.value.trim(); err.textContent = '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = 'Enter an email like you@example.com'; inp.focus(); if (!calm) animate(f, { x: [0, -8, 7, -4, 0] }, { duration: .35 }); return; }
   if (!END && !PREVIEW) { err.textContent = "Sign-ups aren't open yet, so nothing was saved. Please come back soon."; return; }
-  sound(); btn.disabled = true; btn.textContent = 'Saving...';
+  clearInterval(spin); sound(); btn.disabled = true; btn.textContent = 'Saving...';
   try {
     const j = await post({ email: mail, promise: vow, website: f.querySelector('[name=website]').value }); joined = mail; if (j.count) count(j.count);
     $('place').hidden = !j.place; if (j.place) $('placeN').textContent = j.place;
