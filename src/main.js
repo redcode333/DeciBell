@@ -30,12 +30,16 @@ if (!calm) spin = setInterval(() => { if (state !== 'story') return; nextVow(); 
 $('pick').onclick = () => { clearInterval(spin); nextVow(); };
 
 // ---------- Scratch the match ----------
+// On phones one swipe or a tap is enough, and the rocket itself can be tapped too.
+const phone = matchMedia('(max-width:860px)'), need = () => phone.matches ? 110 : 330;
 const strike = $('strike'); let down = false, lx = 0, lt = 0, heat = 0, lastS = 0;
-const warm = () => { $('heat').style.scale = `${Math.min(1, heat / 330)} 1`; strike.classList.toggle('hot', heat > 0); };
-function place() { if (state === 'story' && scene) { const b = scene.boxAt(); strike.style.transform = `translate(${b.x}px,${b.y}px) translate(-50%,-50%)`; strike.style.width = Math.max(150, b.r * 2.3) + 'px'; strike.style.height = Math.max(90, b.r * 1.05) + 'px'; } requestAnimationFrame(place); }
+const warm = () => { $('heat').style.scale = `${Math.min(1, heat / need())} 1`; strike.classList.toggle('hot', heat > 0); };
+function place() { if (state === 'story' && scene) { const b = scene.boxAt(), small = phone.matches, W = Math.max(150, b.r * (small ? 1.8 : 2.3)), x = small ? Math.min(b.x, hero.clientWidth - 16 - W / 2) : b.x; strike.style.transform = `translate(${x}px,${b.y}px) translate(-50%,-50%)`; strike.style.width = W + 'px'; strike.style.height = Math.max(small ? 78 : 90, b.r * 1.05) + 'px'; } requestAnimationFrame(place); }
 strike.onpointerdown = e => { down = true; lx = e.clientX; lt = performance.now(); strike.setPointerCapture(e.pointerId); sound(); scene?.drag(e.clientX, e.clientY); };
-strike.onpointermove = e => { if (!down || state !== 'story' || !scene) return; const n = performance.now(); let dx = 0; for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { dx += Math.abs(c.clientX - lx); lx = c.clientX; } const sp = dx / Math.max(8, n - lt); lt = n; scene.drag(e.clientX, e.clientY); if (dx > 2) { heat += dx * Math.min(1.4, .6 + sp); scene.scratch(Math.min(7, 1 + sp * 4 | 0)); if (n - lastS > 90) { lastS = n; noise(.13, 'bandpass', 2600, 4600, .3, 1.4); } } warm(); if (heat > 330) ignite(); };
-strike.onpointerup = strike.onpointercancel = () => { down = false; if (state === 'story') { scene?.release(); setTimeout(() => { if (!down && state === 'story') { heat = 0; warm(); } }, 500); } };
+strike.onpointermove = e => { if (!down || state !== 'story' || !scene) return; const n = performance.now(); let dx = 0; for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { dx += Math.abs(c.clientX - lx); lx = c.clientX; } const sp = dx / Math.max(8, n - lt); lt = n; scene.drag(e.clientX, e.clientY); if (dx > 2) { heat += dx * Math.min(1.4, .6 + sp); scene.scratch(Math.min(7, 1 + sp * 4 | 0)); if (n - lastS > 90) { lastS = n; noise(.13, 'bandpass', 2600, 4600, .3, 1.4); } } warm(); if (heat > need()) ignite(); };
+strike.onpointerup = strike.onpointercancel = e => { const tap = down && e.type === 'pointerup' && phone.matches; down = false; if (tap) { sound(); return ignite(); } if (state === 'story') { scene?.release(); setTimeout(() => { if (!down && state === 'story') { heat = 0; warm(); } }, 500); } };
+$('gl').onclick = e => { if (!phone.matches || state !== 'story' || Math.abs(e.clientX - innerWidth / 2) > innerWidth * .2) return; if (document.activeElement?.matches('input')) return document.activeElement.blur(); sound(); ignite(); };
+const hero = document.querySelector('.hero'), fitScene = () => { if (!scene || !phone.matches) return; const [h1, lead, form] = ['h1', '.lead', '.glass'].map(q => hero.querySelector('.say ' + q)); scene.frame(Math.max(h1.offsetTop + h1.offsetHeight, lead.offsetTop + lead.offsetHeight) + 6, form.offsetTop - 48); };
 strike.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound(); ignite(); } };
 
 // ---------- Launch ----------
@@ -83,6 +87,7 @@ for (const f of all('form.join')) f.onsubmit = async e => {
   e.preventDefault(); const inp = f.querySelector('[type=email]'), btn = f.querySelector('button'), err = f.querySelector('.err'), mail = inp.value.trim(); err.textContent = '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = 'Enter an email like you@example.com'; inp.focus(); if (!calm) animate(f, { x: [0, -8, 7, -4, 0] }, { duration: .35 }); return; }
   if (!END && !PREVIEW) { err.textContent = "Sign-ups aren't open yet, so nothing was saved. Please come back soon."; return; }
+  if (phone.matches) inp.blur(); // closes the keyboard, so the launch is in view
   clearInterval(spin); sound(); btn.disabled = true; btn.textContent = 'Saving...';
   try {
     const j = await post({ email: mail, promise: vow, website: f.querySelector('[name=website]').value }); joined = mail; if (j.count) count(j.count);
@@ -136,5 +141,5 @@ if (!calm) for (const s of all('[data-in]')) { const k = [...s.children]; k.forE
 // ---------- Start ----------
 if (!calm) animate('.say > *', { opacity: [0, 1], y: [26, 0] }, { delay: stagger(.1), type: 'spring', duration: .9, bounce: .1 });
 await Promise.all([document.fonts.load('400 60px "Dela Gothic One"'), document.fonts.load('600 30px Onest')]).catch(() => {});
-try { scene = createScene($('gl')); scene.on(EV); scene.promise(vow); scene.scroll = 3; body.add('live'); place(); }
+try { scene = createScene($('gl')); scene.on(EV); scene.promise(vow); scene.scroll = 3; if (phone.matches) scene.land(); /* phones start with the match ready */ body.add('live'); fitScene(); const ro = new ResizeObserver(fitScene); [hero, ...hero.querySelectorAll('h1,.say .lead,.say .glass')].forEach(x => ro.observe(x)); place(); }
 catch (e) { console.warn('3D is not available here. The page still works.', e); body.add('flat'); }
