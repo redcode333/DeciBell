@@ -2,6 +2,8 @@
 
 # Decibell
 
+**Live: [decibell-smoky.vercel.app](https://decibell-smoky.vercel.app)**
+
 **The gym buddy you talk to.** Say your set with the phone locked and the music on, and Buddy logs it, asks when it isn't sure, and grows as you train.
 
 > **Status: day 1.** Built in public for the Sarvam Year-End Hackathon (Dec 25 to 29, 2026), Hit the Gym track. The waitlist site is ready. Voice logging is not built yet.
