@@ -1,0 +1,25 @@
+{
+  "name": "decibell",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2022 --legal-comments=linked --outdir=docs/assets/js",
+    "dev": "python3 -m http.server 8000 -d docs",
+    "test": "node --test",
+    "db:setup": "node --env-file=.env.local scripts/setup-db.js",
+    "db:export": "node --env-file=.env.local scripts/export.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "motion": "^15.0.3",
+    "number-flow": "^0.6.2",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "esbuild": "^0.25.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
