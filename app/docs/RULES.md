@@ -1,0 +1,22 @@
+# Project rules
+
+- The phone stays on the floor. Every action must work by voice first and by touch second.
+- The phone is the main copy. The app must open and log a set with no network. The server is a safe copy.
+- `public/js/brain/` decides every number. A language model may choose an action from `tools.js` and may say a line. It may never choose a weight, reps or rest. Run every tool call through `check()`.
+- Understand any language at any time. Reply in the chosen language (`ST.db.lang`). Change it only when the person asks.
+- Keep the names Decibell and Buddy, numbers, kg and the person's own move names untranslated.
+- Keys live only on the server, in environment variables. Never print them, commit them, or send them to the browser.
+- Voice recordings are not stored on the server or in logs.
+- The voice effort reading may only say "that sounded hard". It never lowers or raises a weight and never means easy. Do not call it a health measurement.
+- Do not add trained weights or new settings to `brain/` without a test on people it was not tuned on. If a simple rule does as well, keep the simple rule.
+- Music: control it only when asked, never pause it to talk, and never read or keep the person's notifications. See `docs/MUSIC.md`.
+- Mood is saved only when the person says it. Never guess it.
+- A pattern is "goes with", never "causes". Song facts come from the log.
+- Sample data and acted-out voice are always labelled, and never saved as real training.
+- Do not copy code from other gym apps. openGym is AGPL: ideas only.
+- Match the look that is there: DM Sans, the colours in `app.css`, round shapes, one main action on each screen. No green mascot.
+- Plain ES modules, no framework, no build step. Do not add a package without saying why.
+- Every new rule in `brain/` and every new query in `db/` gets a test. `npm test` must pass before a commit.
+- When you add or rename a file in `public/`, update the list in `public/sw.js` and raise its version.
+- Write commit messages as one plain line. Add no co-author or tool lines.
+- Do not push, deploy or change settings unless the person says so in that message.

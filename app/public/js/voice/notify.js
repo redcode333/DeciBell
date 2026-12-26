@@ -1,0 +1,8 @@
+// A real notification with buttons, so a set can be logged from the lock screen or a watch without opening the app.
+// Works on Android Chrome once the app has its own https address. Inside a preview frame it stays off.
+let reg = null, cb = null, on = false; export const possible = () => 'serviceWorker' in navigator && 'Notification' in window && window.top === window.self;
+export async function begin(f) { cb = f; if (!possible()) return false; try { if (await Notification.requestPermission() !== 'granted') return false; reg ??= await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready; if (!begin.w) { begin.w = 1; navigator.serviceWorker.addEventListener('message', e => e.data?.decibell && cb?.(e.data.decibell)); } return on = true; } catch { return on = false; } }
+export async function show(title, body, actions, loud = false) { if (!on) return; try { await reg.showNotification(title, { body, actions: actions.map(([action, title]) => ({ action, title })), tag: 'decibell-set', renotify: loud, silent: !loud, requireInteraction: true, icon: './img/icon-192.png', badge: './img/badge-96.png', ...(loud ? { vibrate: [120, 80, 120] } : {}) }); } catch { /* the app still works without it */ } }
+export async function end() { if (!on) return; on = false; try { (await reg.getNotifications({ tag: 'decibell-set' })).forEach(n => n.close()); } catch { /* already gone */ } }
+// Only say it is there when the phone really shows it
+export const shown = async () => { await new Promise(r => setTimeout(r, 400)); try { return (await reg.getNotifications({ tag: 'decibell-set' })).length > 0; } catch { return false; } };
