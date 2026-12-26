@@ -1,0 +1,18 @@
+// One record for every day. Sets, food, water, steps and challenges all land here, and every screen reads from here.
+// A day: { w: { session: [[exercise, kg, reps, seconds]] }, t: title, water, steps, k, p, c, f, ch, src, smp }
+const KEY = 'decibell-db-1', GOALS = { water: 2.5, steps: 8000, k: 2200, p: 100, c: 270, f: 70 };
+export const db = { days: {}, goals: { ...GOALS }, next: {}, coach: null }; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.days) Object.assign(db, s, { goals: { ...GOALS, ...s.goals } }); } catch { /* start empty */ }
+let tm = 0, bad = false; export const save = now => { clearTimeout(tm); const f = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); bad = false; } catch { bad = true; } }; now ? f() : tm = setTimeout(f, 250); }; export const full = () => bad; addEventListener('pagehide', () => save(true));
+export const iso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, back = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }, today = () => db.days[iso()] ??= {};
+export const setsOf = d => d?.w ? Object.values(d.w).flat() : [], TRAIN = 3;
+export const workouts = () => Object.keys(db.days).sort().map(k => ({ k, d: db.days[k], s: setsOf(db.days[k]) })).filter(x => x.s.length >= TRAIN);
+export const volume = s => s.reduce((a, [, kg, r]) => a + (kg || 0) * (r || 0), 0);
+// Days in a row with the challenge done. Today counts once it is done, and does not break the streak before that.
+export function streak() { let n = db.days[iso()]?.ch ? 1 : 0; for (let i = 1; db.days[iso(back(i))]?.ch; i++) n++; return n; }
+export const isSample = () => Object.values(db.days).some(d => d.smp);
+export function clearSample() { for (const k in db.days) if (db.days[k].smp) delete db.days[k]; save(true); }
+// Ten weeks of made-up training, always marked as a sample, so an empty app can show what it will look like
+export function addSample() { const P = [['Chest and triceps', [['Bench press', 47.5, 8, 3], ['Cable fly', 10, 12, 2]]], ['Back and biceps', [['Lat pulldown', 37.5, 10, 3], ['Cable row', 32.5, 10, 3], ['Hammer curl', 8, 12, 2]]], ['Legs', [['Squat', 45, 8, 3], ['Leg press', 80, 12, 3]]]]; let q = 7; const R = () => (q = (q * 16807) % 2147483647) / 2147483647; let n = 0; for (let i = 69; i > 0; i--) { const D = back(i), k = iso(D), wd = D.getDay(); if (db.days[k] && !db.days[k].smp) continue; const wk = (69 - i) / 7, d = { smp: 1, steps: Math.round(5200 + wk * 240 + R() * 3200), water: Math.round((1.7 + wk * .06 + R() * .8) * 20) / 20, k: Math.round(1950 + R() * 420), p: Math.round(68 + wk * 2.6 + R() * 22), c: Math.round(230 + R() * 60), f: Math.round(55 + R() * 20) }; if (i < 7 || R() > .3) d.ch = 1; if ([1, 3, 5].includes(wd) && !(i > 20 && R() < .16)) { const [t, m] = P[n++ % 3]; d.t = t; d.w = { s: m.flatMap(([ex, kg, r, c]) => { const g = kg + Math.round(kg * .032 * Math.min(wk, 8.4) / 2.5) * 2.5; return Array.from({ length: c }, () => [ex, g, r]); }) }; } db.days[k] = d; } save(true); }
+export function removeSource(src) { for (const k in db.days) { const d = db.days[k]; if (d.src === src) { delete d.w; delete d.t; delete d.src; if (!Object.keys(d).length) delete db.days[k]; } } save(true); }
+// Import never overwrites a day you logged here yourself
+export function addHistory(app, days) { clearSample(); let n = 0; for (const [k, v] of Object.entries(days)) { const d = db.days[k] ??= {}; if (d.w && d.src !== app) continue; d.w = { i: v.sets }; d.t = v.t || app; d.src = app; n++; } save(true); return n; }

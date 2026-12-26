@@ -1,0 +1,10 @@
+// Small die-cut stickers for the board, drawn here like the food ones
+const cut = (p, s) => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#fff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" fill="#fff">${s || p}</g>${p}</svg>`, body = (d, c, x = '') => cut(`<path d="${d}" fill="${c}"/>${x}`, `<path d="${d}"/>`);
+export const STICK = {
+  bell: cut('<g transform="rotate(-45 50 50)"><rect x="28" y="43" width="44" height="14" fill="#aab0bd"/><rect x="8" y="38" width="10" height="24" rx="4" fill="#f8703a"/><rect x="82" y="38" width="10" height="24" rx="4" fill="#f8703a"/><rect x="15" y="26" width="18" height="48" rx="7" fill="#8462f0"/><rect x="67" y="26" width="18" height="48" rx="7" fill="#8462f0"/></g>', '<g transform="rotate(-45 50 50)"><path d="M8 38h84v24H8zM15 26h18v48H15zM67 26h18v48H67z"/></g>'),
+  drop: body('M50 10c14 24 32 38 32 56a32 28 0 0 1-64 0c0-18 18-32 32-56z', '#3f8bf0', '<path d="M34 64a16 14 0 0 0 11 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'),
+  flame: body('M52 8c6 24 32 34 32 58a34 28 0 0 1-68 0c0-16 9-24 14-34 3 8 7 12 12 14 0-16 2-28 10-38z', '#f8703a', '<path d="M52 44c3 12 17 16 17 30a18 16 0 0 1-37 0c0-12 9-18 20-30z" fill="#ffb31a"/>'),
+  shoe: body('M12 40c8 6 16 6 22-6l14 16c10 8 22 8 34 12 8 3 8 14 4 18H14c-6-10-6-28-2-40z', '#f04a95', '<path d="M10 74h80a5 5 0 0 1-5 9H16c-4 0-6-5-6-9z" fill="#fffaf0" stroke="#d9d2c7" stroke-width="2"/><path d="M40 46l-7 8M49 53l-7 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'),
+  star: body('M50 10l12 26 28 4-20 20 5 28-25-13-25 13 5-28-20-20 28-4z', '#ffb31a'), heart: body('M50 86C18 60 12 46 12 34a19 19 0 0 1 38-7 19 19 0 0 1 38 7c0 12-6 26-38 52z', '#f04a6a'), moon: body('M80 60A36 36 0 1 1 42 16a30 30 0 0 0 38 44z', '#8462f0'),
+  cup: body('M26 14h48v8h14c0 18-6 28-19 30-4 8-9 11-13 12v12h12v10H32V76h12V64c-4-1-9-4-13-12-13-2-19-12-19-30h14z', '#ffb31a', '<path d="M50 24l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff"/>'),
+};

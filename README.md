@@ -8,6 +8,8 @@
 
 > **Status: day 1.** Built in public for the Sarvam Year-End Hackathon (Dec 25 to 29, 2026), Hit the Gym track. The waitlist site is ready. Voice logging is not built yet.
 
+The app is being built in [`app/`](app). This page is about the waitlist site.
+
 ## Plan
 - [x] Idea, logo and waitlist site
 - [ ] Say a set, see it saved

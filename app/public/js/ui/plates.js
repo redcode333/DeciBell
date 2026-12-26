@@ -1,0 +1,26 @@
+// Your songs as weight plates. The album art is the face of the plate, and the more sets a song was on for, the bigger its plate.
+// Art comes from the phone's own player. It is shrunk, kept on this phone only, and never sent to the server or drawn on a shared card.
+const KEY = 'decibell-art', MAX = 40, SIZE = 144; let A = {}; try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* start empty */ }
+const id = s => `${s.title}|${s.artist}`.toLowerCase(), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export async function keepArt(song, src) { if (!src || A[id(song)]) return; try { const m = new Image(); m.src = src; await m.decode(); const c = document.createElement('canvas'), k = Math.min(m.width, m.height); c.width = c.height = SIZE; c.getContext('2d').drawImage(m, (m.width - k) / 2, (m.height - k) / 2, k, k, 0, 0, SIZE, SIZE); A[id(song)] = c.toDataURL('image/jpeg', .74); const K = Object.keys(A); if (K.length > MAX) delete A[K[0]]; localStorage.setItem(KEY, JSON.stringify(A)); } catch { /* the plate falls back to a colour */ } }
+export const dropArt = () => { A = {}; try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } };
+const HUE = ['#8462f0', '#f04a95', '#3f8bf0', '#f8703a', '#dd8a00'], hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+// No art: a painted plate, with the first letter of the song
+export const plate = (s, cls = '') => { const a = s.art || A[id(s)]; return `<span class="plt ${cls}${s.prs ? ' pr' : ''}" style="--h:${HUE[hash(id(s)) % 5]}">${a ? `<img src="${esc(a)}" alt="" draggable="false">` : `<i>${esc([...(s.title || '?')][0])}</i>`}</span>`; };
+export const nowOn = s => s ? `${plate(s, 'spin')}<span class="nwt"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></span>` : '';
+// The bar: up to five plates, heaviest first, on a bar that runs off the edge of the screen
+export function soundBar(host, { songs, prs = [], sample = false }, { an, buzz = () => {} }) {
+  const L = songs.slice(0, 5); host.hidden = !L.length; if (!L.length) return; const top = L[0].sets, W = host.clientWidth || 354, D = L.map(s => 60 + 48 * (s.sets / top)), sum = D.reduce((a, b) => a + b, 0), lap = Math.max(8, (sum - (W - 26)) / Math.max(1, L.length - 1)); let x = 6;
+  host.innerHTML = `<div class="rowb"><h2>Your sound</h2>${sample ? '<span class="s">Sample songs</span>' : ''}</div><div class="brb" role="group" aria-label="Songs you lift to">${L.map((s, i) => { const h = `<button type="button" style="left:${x.toFixed(1)}px;width:${D[i].toFixed(1)}px;height:${D[i].toFixed(1)}px;z-index:${9 - i}" aria-label="${esc(s.title)}, ${s.sets} sets">${plate(s)}</button>`; x += D[i] - lap; return h; }).join('')}<span class="clr" style="left:${(x + lap + 2).toFixed(1)}px"></span></div><p class="sng" aria-live="polite"></p>`;
+  const B = [...host.querySelectorAll('.brb button')], P = host.querySelector('.sng'), pick = (i, quiet) => { const s = L[i], r = prs.filter(p => p.title === s.title).at(-1); B.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.firstChild.classList.toggle('spin', k === i); }); P.innerHTML = `<b class="no-tr">${esc(s.title)}</b><span>${s.sets} sets${r ? `. Your ${esc(r.ex)} record, ${r.kg ? `${r.kg} kg x ${r.r}` : `${r.r} reps`}` : `, ${esc(s.artist)}`}</span>`; if (!quiet) { buzz(8); an(P, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260); } };
+  B.forEach((b, i) => { b.onclick = () => pick(i); an(b, [{ transform: `translateX(${W - 40 * i}px) rotate(200deg)` }, { transform: 'none' }], 620, { delay: i * 70, fill: 'backwards' }); }); pick(0, true);
+}
+// Made-up songs with drawn covers, for the preview only. They are never saved.
+const cov = (a, b, s) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${a}"/><g fill="${b}">${s}</g></svg>`)}`;
+export const SAMPLE = { sample: true, songs: [
+  { title: 'Loha', artist: 'Sample artist', sets: 23, prs: 2, art: cov('#c8321f', '#ffd9a0', '<circle cx="50" cy="66" r="30"/><path fill="#7a1710" d="M0 66h100v34H0z"/><path d="M18 74h64v3H18zM28 82h44v3H28zM38 90h24v3H38z"/>') },
+  { title: 'Night Bus', artist: 'Sample artist', sets: 17, prs: 0, art: cov('#14213d', '#fca311', '<path d="M8 30h84v36H8z"/><path fill="#14213d" d="M14 36h16v14H14zM35 36h16v14H35zM56 36h16v14H56zM77 36h15v14H77z"/><circle cx="28" cy="68" r="8" fill="#e5e5e5"/><circle cx="72" cy="68" r="8" fill="#e5e5e5"/>') },
+  { title: 'Paseena', artist: 'Sample artist', sets: 12, prs: 1, art: cov('#f3d9ec', '#d6336c', '<path d="M50 12c18 26 28 38 28 52a28 28 0 0 1-56 0c0-14 10-26 28-52z"/><path fill="#fff" d="M38 60a13 13 0 0 0 12 18v-5a8 8 0 0 1-7-13z"/>') },
+  { title: 'Teen Aur', artist: 'Sample artist', sets: 8, prs: 0, art: cov('#0b6e4f', '#f2e863', '<path d="M12 80V40h18v40zM41 80V26h18v54zM70 80V12h18v68z"/>') },
+  { title: 'Chalta Hai', artist: 'Sample artist', sets: 5, prs: 0, art: cov('#5f3dc4', '#fff', '<path d="M0 50q12-24 25 0t25 0 25 0 25 0v8q-12 24-25 0t-25 0-25 0-25 0z"/>') }],
+prs: [{ title: 'Paseena', ex: 'Squat', kg: 100, r: 5 }, { title: 'Loha', ex: 'Bench press', kg: 62.5, r: 8 }] };

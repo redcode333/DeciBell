@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decibell</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><meta name="theme-color" content="#17130f">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="phone">
+<main id="tabs">
+<section class="tab on" id="home" aria-label="Home">
+ <div class="hc" id="mc"><div class="mct"><button class="flame" id="flame" type="button"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M25 1c3 12 19 19 19 36a20 20 0 0 1-40 0c0-9 5-14 8-20 2 5 4 7 7 8 0-10 1-17 6-24z" fill="#f8703a"/><path d="M25 24c2 7 10 10 10 19a11 11 0 0 1-22 0c0-7 5-10 12-19z" fill="#ffb31a"/><g stroke="#1c1013" stroke-width="3.6" stroke-linecap="round"><path d="M19 40v6M29 40v6"/></g></svg><b id="wk">0</b></button><button class="mcw" id="mcW" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <h1 class="mcg" id="day"></h1><button class="mch" id="mcH" type="button"></button>
+  <div class="mcr"><button class="gls1" id="gT" type="button"><span class="mcl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6.500h15a1.500 1.500 0 0 1 1.500 1.500v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1.500 1.500 0 0 1 1.500-1.500zM3 11h18M8 3.500v4M16 3.500v4M9 15.500l2.200 2.200 4-4"/></svg>Weekly goal</span><b id="gP">0%</b><span class="mcs" id="gD"></span></button><button class="gls1" id="aT" type="button"><span class="mcl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="4.500" r="2"/><path d="M6 9.500l4-2.500 4 1.500-3 5 4 3-1 5M11 13.500l-2 4H4.500M14 8.500l2 3 3.500-.5"/></svg>Activity</span><span class="ab" id="aB" aria-hidden="true"></span><b id="aK"></b><span class="mcs" id="aS"></span></button></div></div>
+ <div class="card wkc"><div class="wks" id="wks"></div></div>
+ <div class="hero" id="hero"><div class="hills" aria-hidden="true"></div><div class="top"><h2 id="hT"></h2><p id="hP"></p></div><button class="pill ti" id="trainI" type="button" hidden>Train anyway</button><span class="moon" aria-hidden="true"></span><div class="b3" id="heroStage"></div><button class="go" id="start" type="button">Start workout</button></div>
+ <div class="card chl" id="chl"><div class="chr" id="chD" aria-hidden="true"></div><div class="rowb"><span><span class="s">Today's challenge</span><b id="chT"></b></span><button class="go sm" id="chB" type="button">I did it</button></div><button class="win3" id="trio" type="button"><span id="trD"></span><span class="s" id="trS"></span></button></div>
+ <section class="bd" aria-labelledby="bdH"><div class="rowb"><h2 id="bdH">Today's board</h2><button class="pill" id="bdA" type="button">Add a note</button></div><div class="bdg" id="bdG"></div><button class="tx" id="bdM" type="button" hidden></button></section>
+ <div class="bento">
+  <button class="card pile" id="pile" type="button"><b class="n" id="pileN">0</b><span class="s">sets today</span><span class="pit" id="pit" aria-hidden="true"><span class="line"></span></span></button>
+  <div class="card ring" id="ring" role="img"><b id="mon"></b><b id="dat"></b><span class="core" id="core"></span><b class="bl"><span id="cnt"></span></b><span class="s br">workouts</span><span class="say" id="ringSay" hidden></span></div>
+  <button class="card gift nx1" id="nx1" type="button"><span class="s">Next move</span><b id="nxT"></b><span class="nxg">See why</span></button>
+ </div>
+ <div class="card race" id="raceC" hidden><div class="rowb"><b>This week</b><span class="s">Sample friends. Tap to cheer.</span></div><div id="race"></div></div>
+</section>
+
+<section class="tab" id="food" aria-label="Food">
+ <header class="fh"><div><h1>Food</h1><p id="fUpto"></p></div><button class="pill" id="fNow" type="button">Now</button></header>
+ <div class="sum"><div class="kc"><b id="fK">0</b><span class="s">kcal</span></div><div class="mac" id="mac"></div></div>
+ <div class="tlw"><div class="needle" aria-hidden="true"><b id="nT"></b></div><i class="ndl" aria-hidden="true"></i><i class="ndl t" aria-hidden="true"></i><div class="tl" id="tl" tabindex="0" role="region" aria-label="Food through the day. Scroll to change the time."><div class="day" id="dayw"></div></div></div>
+ <div class="fadd"><button class="go" id="fSay" type="button"><span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Say what you ate</button><button class="sq" id="fPlus" type="button" aria-label="Search for a food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <p class="s mid">Drag the day. Tap a sticker to see what's in it.</p>
+ <div class="card water" id="water"><div class="gl" id="glass"></div><div class="wi"><button id="wGoal" type="button" aria-label="Change water goal"><b><span id="wL">0</span> L</b><span class="s" id="wG"></span></button><div class="wq" id="wq"></div><form class="wf" id="wf" novalidate><input class="sr" id="wIn" type="number" inputmode="decimal" step="0.05" min="0.05" max="1.5" placeholder="0.4" aria-label="Litres you drank"><button class="go sm" type="submit">Pour</button></form></div></div>
+</section>
+
+<section class="tab" id="plan" aria-label="Plan">
+ <header class="fh"><div><h1>Plan</h1><p id="wkSay"></p></div><button class="pill" id="redo" type="button">Change</button></header>
+ <div class="card tgt"><div class="rowb"><b class="tl2">Today</b><button class="pill gr" id="tgE" type="button">Set targets</button></div><div id="tgR"></div><button class="tx lnk" id="feed" type="button"></button></div>
+ <button class="card grow dry" id="dry" type="button"><span><b>Got a coach's diary?</b><span class="s">Snap the page. Targets and workouts go into your plan.</span></span><svg viewBox="0 0 64 72" width="58" aria-hidden="true"><path d="M8 4h42l8 8v56H8z" fill="#fff"/><path d="M50 4v8h8z" fill="#f9bcd6"/><g stroke="#f04a95" stroke-width="4" stroke-linecap="round"><path d="M17 22h24M17 34h30M17 46h20"/></g><path d="M42 58l16-18 6 5-16 18-8 2z" fill="#ffb31a"/></svg></button>
+ <button class="card grow dry mks" id="mkS" type="button"><span><b>Build your own session</b><span class="s">Old school, bars, home, or a move only you know. Buddy teaches each one.</span></span><svg viewBox="0 0 72 60" width="66" aria-hidden="true"><g stroke-linecap="round"><path d="M8 30h56" stroke="#8a8f9b" stroke-width="5"/><path d="M18 14v32M54 14v32" stroke="#8462f0" stroke-width="10"/><path d="M8 21v18M64 21v18" stroke="#f8703a" stroke-width="8"/></g><circle cx="36" cy="30" r="13" fill="#ffb31a"/><path d="M36 24v12M30 30h12" stroke="#17130f" stroke-width="4" stroke-linecap="round"/></svg></button>
+ <h2 class="h">Your week</h2><div id="week"></div>
+ <div class="rowb ph2"><h2>Calisthenics ladders</h2><button class="pill" id="allM" type="button">All moves</button></div><div id="paths"></div>
+ <div class="card slot"><span class="face" id="slotF"></span><div><b>No plan today?</b><div class="reel" aria-live="polite"><div id="reel">Buddy will find the muscle that rested longest.</div></div><button class="go sm" id="spin" type="button">Let Buddy pick</button></div></div>
+</section>
+
+<section class="tab" id="you" aria-label="You">
+ <header class="fh"><button class="ava2" id="ava" type="button" aria-label="Change your Buddy"></button><div><h1>Progress</h1><p id="lvN"></p></div></header>
+ <div class="st3"><div><b data-n="0">0</b><span class="s">workouts</span></div><div><b data-n="0">0</b><span class="s">tonnes lifted</span></div><div><b data-n="0">0</b><span class="s">day streak</span></div></div>
+ <div class="card arc"><div class="fil" id="arM" role="group" aria-label="What to show"></div><div id="arX"><div class="rowb arh"><span><b id="arV"></b><span class="s" id="arL"></span></span><span class="dl2" id="arD"></span></div><div id="arC" tabindex="0" role="img"></div><div class="seg rg" id="arR"><button type="button" data-w="4">4 weeks</button><button type="button" data-w="12">12 weeks</button><button type="button" data-w="52">1 year</button></div></div><div id="arE" class="are" hidden><svg viewBox="0 0 320 120" aria-hidden="true"><path d="M0 100C40 96 60 80 100 84S170 50 210 54s60-34 110-40v106H0z" fill="#ffb31a" opacity=".16"/><path d="M4 100C40 96 60 80 100 84S170 50 210 54s60-34 106-39" fill="none" stroke="#ffb31a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></svg><p id="arT"></p><button class="go sm w" id="arS" type="button">Show me with sample data</button></div><button class="smp" id="smp" type="button" hidden>Sample data. Tap to clear it.</button></div>
+ <div class="card rec" id="rec"><span class="rcf" id="rcF"></span><div><span class="s">Buddy's next move for you</span><h2 id="rcT"></h2><p id="rcW"></p></div><div class="rcb"><button class="go sm" id="rcG" type="button"></button><button class="tx" id="rcN" type="button">Something else</button></div></div>
+ <button class="card grow" id="grow" type="button"><span><b>See Buddy grow</b><span class="s" id="toNext"></span><span class="mt" id="mt" aria-hidden="true"></span></span><span class="gf" id="gf"></span></button>
+ <section class="snd" id="snd" aria-label="Your sound"></section>
+ <div class="rows"><button class="rw" id="shareLast" type="button"><span><b>Share your last workout</b><span class="s">Your photo, your numbers</span></span><canvas id="shT" width="168" height="200" aria-hidden="true"></canvas></button>
+ <button class="rw lgc" id="openLg" type="button"><span><b>Language</b><span class="s no-tr" id="lgN"></span></span><span id="lgA" aria-hidden="true"></span></button>
+ <button class="rw cnb" id="openCn" type="button"><span><b>Connected apps</b><span class="s" id="cnS"></span></span><span class="cnd" id="cnD" aria-hidden="true"></span></button></div>
+ <h2 class="h" id="bubH">What you train</h2><div class="bub" id="bub"></div>
+ <button class="tx" id="bkp" type="button">Back up my data</button>
+</section>
+</main>
+
+<nav aria-label="Main"><div class="np"><button type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500H15V15H9v5.500H5.500A1.500 1.500 0 0 1 4 19z"/></svg>Home</button><button type="button" data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6.500h15a1.500 1.500 0 0 1 1.500 1.500v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1.500 1.500 0 0 1 1.500-1.500zM3 11h18M8 3.500v4M16 3.500v4M9 15.500l2.200 2.200 4-4"/></svg>Plan</button><button type="button" data-t="food"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>Food</button></div><button type="button" class="mic" id="mic" aria-label="Talk to Buddy"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span></button><button type="button" class="nav-me" data-t="you" aria-label="You and your progress"><span id="hLogo"></span></button></nav>
+
+<div class="full" id="wo" role="dialog" aria-label="Workout" hidden><div class="sun" id="sun"></div><div class="hills" aria-hidden="true"></div>
+ <div class="wt"><button class="sq" id="wX" type="button" aria-label="Close workout"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="chip" id="wEx"></span><button class="lko" id="lkO" type="button">Phone down</button></div>
+ <div class="wb" aria-live="polite"><b id="wBig"></b><p id="wSub"></p></div><div class="wp" id="wp"><i></i><span></span></div><div class="nw" id="wNow" hidden></div>
+ <div class="b3" id="woStage"></div><button class="tme" id="wT" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM10 8.200v4.600l4-2.300zM8 20h8"/></svg>Teach me</button><div class="wc" id="wC"></div></div>
+
+<div class="full tc" id="tc" role="dialog" aria-label="Buddy teaches a move" hidden><div class="wt"><button class="sq" id="tcX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="chip" id="tcN"></span><button class="lko" id="tcS" type="button" aria-pressed="false">Slow</button></div>
+ <div class="tcv" id="tcV" hidden></div><div class="wb" aria-live="polite"><b id="tcB" class="t"></b><p id="tcP"></p></div><div class="tcd" id="tcD" aria-hidden="true"></div><div class="b3" id="tcStage"></div><div class="wc" id="tcC"></div>
+ <div class="tcy" id="tcY" hidden><div class="tcyw" id="tcYW" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="tcY1" role="status"></p><b id="tcY2"></b></div></div>
+
+<div class="full growv" id="gv" role="dialog" aria-label="See Buddy grow" hidden><div class="wt"><button class="sq" id="gX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="seg"><button type="button" id="gG">Guy</button><button type="button" id="gL">Girl</button></div></div><div class="b3" id="gStage"></div>
+ <div class="gp"><div class="rowb"><div><h2 id="gN"></h2><p id="gS"></p></div><b id="gC"></b></div><div class="mtr"><div id="gB" aria-hidden="true"></div><input type="range" id="gR" min="0" max="40" value="18" aria-label="Workouts done"></div><button class="go" id="gPlay" type="button">Play 10 weeks</button></div></div>
+
+<div class="full lock" id="lk" role="dialog" aria-label="Phone down mode" hidden><button class="lkz" id="lkZ" type="button" aria-label="Set done"></button><div class="lkc"><p id="lkD"></p><b id="lkT"></b></div>
+ <div class="lkm" aria-live="polite"><p id="lkE"></p><b id="lkB"></b><p id="lkS"></p></div>
+ <div class="nw" id="lkNow" hidden></div><div class="lkw" id="lkW" aria-hidden="true"></div><p class="lki" id="lkI"></p>
+ <div class="lkg" id="lkG" hidden><div id="lkGW" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="lkGF" aria-hidden="true"></span><div id="lkGP" hidden></div><b id="lkGB"></b><p id="lkGS"></p></div></div>
+
+<div class="full" id="rn" role="dialog" aria-label="Walk or run" hidden><canvas id="rnC" aria-hidden="true"></canvas><div class="wt"><button class="sq" id="rnX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="chip rnh"><i></i><span id="rnH"></span></span><button class="sq snd" id="rnM" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="w" d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></div>
+ <button class="wb rnn" id="rnN" type="button" aria-label="Change what the big number shows"><b id="rnB"></b><p id="rnS"></p></button><div class="wp" id="rnP"><i id="rnF"></i><span id="rnK" role="slider" aria-label="Minutes" aria-valuemin="0" aria-valuemax="60"></span></div><div class="rdt" id="rnD" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="b3" id="rnStage"></div><div class="rnt" id="rnT" hidden><p>No motion sensor on this screen. Tap the road, left, right, left.</p><button class="pill" id="rnDemo" type="button">Play a demo run</button></div><div class="wc" id="rnG"></div></div>
+
+<div class="full cn" id="cn" role="dialog" aria-label="Connected apps" hidden><div class="wt"><button class="sq" id="cnX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="obsay" id="cnSay" aria-live="polite"></div><div style="flex:1"></div><div class="obplay plug" id="cnP"></div><div class="obg"></div></div>
+
+<div class="full shr" id="sc" role="dialog" aria-label="Share your workout" hidden><div class="wt"><button class="sq" id="sX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tools"><button class="sq" id="sB" type="button" aria-label="Buddy sticker" aria-pressed="true"><span id="sBf"></span></button><button class="sq" id="sC" type="button" aria-label="Text colour"><i></i></button><label class="sq" aria-label="Pick a photo"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.200"/></svg><input type="file" accept="image/*" id="sPic"></label><label class="sq cam" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><input type="file" accept="image/*" capture="environment" id="sCam"></label></div></div>
+ <div class="pv"><canvas id="pv" aria-label="Your share card. Drag to move, pinch to resize."></canvas></div><div class="lay" id="lay" role="group" aria-label="Pick a layout"></div><div class="sgo"><button class="go w" id="sS" type="button">Sticker only</button><button class="go" id="sGo" type="button">Share</button></div></div>
+
+<div class="full ob" id="ob" role="dialog" aria-modal="true" aria-label="Meet Buddy and set up your week" hidden><div id="obBg" aria-hidden="true"></div><div class="wt"><button class="sq" id="obB" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="obp" id="obP" aria-hidden="true"></div><button class="sq" id="obM" type="button" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="w" d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></div><div class="obsay" id="obSay" aria-live="polite"></div><div class="b3" id="obStage"></div><div class="obplay" id="obPlay"></div><div class="obg"><button class="go k" id="obGo" type="button" hidden></button></div></div>
+
+<div class="full pop" id="pop" role="dialog" aria-modal="true" aria-label="Buddy has an offer" hidden><div class="b3" id="popStage"></div><span class="bait" id="bait"></span><div class="pc" id="pC"></div></div>
+
+<div id="veil" hidden></div><div id="sheet" role="dialog" aria-modal="true" hidden></div><div id="toast" role="status"></div><div id="fx" aria-hidden="true"></div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2022 --legal-comments=linked --outdir=docs/assets/js",
     "dev": "python3 -m http.server 8000 -d docs",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "db:setup": "node --env-file=.env.local scripts/setup-db.js",
     "db:export": "node --env-file=.env.local scripts/export.js"
   },

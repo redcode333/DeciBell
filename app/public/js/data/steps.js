@@ -1,0 +1,22 @@
+// Counts steps from the phone's motion sensor, and reads the phone's health store when the app runs natively.
+// The counter: take gravity out, smooth, find peaks at a walking rhythm. Shaking the phone breaks the rhythm, so it does not count.
+export class StepCounter {
+  constructor(on) { this.on = on; this.reset(); this.n = 0; }
+  reset() { this.g = null; this.lp = 0; this.pk = 1.4; this.up = false; this.max = 0; this.last = 0; this.gap = 0; this.run = []; this.ok = false; }
+  feed(x, y, z, t) { // m/s2 with gravity, t in ms
+    if (this.g == null) { this.g = Math.hypot(x, y, z); this.t = t; return; } const m = Math.hypot(x, y, z), dt = Math.min(.1, Math.max(.001, (t - this.t) / 1000)); this.t = t; this.g += (m - this.g) * (1 - Math.exp(-dt * 1.2)); this.lp += (m - this.g - this.lp) * (1 - Math.exp(-dt * 26)); const v = this.lp; this.pk += ((this.up ? this.max : 0) - this.pk) * dt * .25; const hi = Math.max(.7, this.pk * .55);
+    if (v > hi) { if (!this.up) { this.up = true; this.max = 0; } if (v > this.max) { this.max = v; this.mt = t; } } else if (this.up && v < hi * .35) { this.up = false; this.pk += (this.max - this.pk) * .22; this.peak(this.mt); }
+    if (this.last && t - this.last > 1600) { this.run = []; this.ok = false; this.gap = 0; }
+  }
+  peak(t) { const d = t - this.last; if (this.last && d < 245) return; this.last = t; if (d > 1600) { this.run = [t]; this.ok = false; return; } const even = !this.gap || Math.abs(d - this.gap) < this.gap * (this.ok ? .3 : .2); this.gap = this.gap ? this.gap * .7 + d * .3 : d; if (!even) { this.bad = (this.bad || 0) + 1; if (this.bad > 1 || !this.ok) { this.run = [t]; this.ok = false; this.bad = 0; this.gap = 0; return; } } else this.bad = Math.max(0, (this.bad || 0) - .25);
+    if (this.ok) { this.n++; this.on(t, 1); return; } this.run.push(t); if (this.run.length >= 8) { this.ok = true; this.n += this.run.length; this.on(t, this.run.length); this.run = []; } }
+}
+// Ask for the motion sensor. Resolves to true only once real readings arrive.
+export async function motion(cb) { if (!window.DeviceMotionEvent) return null; try { await window.DeviceMotionEvent.requestPermission?.(); } catch { /* asked without a tap; readings may still come */ } return new Promise(r => { let ok = false; const f = e => { const a = e.accelerationIncludingGravity; if (!a || a.x == null) return; if (!ok) { ok = true; r(() => removeEventListener('devicemotion', f)); } cb(a.x, a.y, a.z, e.timeStamp || performance.now()); }; addEventListener('devicemotion', f); setTimeout(() => { if (!ok) { removeEventListener('devicemotion', f); r(null); } }, 1300); }); }
+// Distance from GPS when it is allowed. Weak fixes and jumps are ignored.
+export function track(cb) { if (!navigator.geolocation) return () => {}; let p = null; const R = Math.PI / 180, id = navigator.geolocation.watchPosition(({ coords: c, timestamp: t }) => { if (c.accuracy > 25) return; if (p) { const a = Math.sin((c.latitude - p.a) * R / 2) ** 2 + Math.cos(c.latitude * R) * Math.cos(p.a * R) * Math.sin((c.longitude - p.o) * R / 2) ** 2, m = 12742000 * Math.asin(Math.sqrt(a)), s = (t - p.t) / 1000; if (m < Math.max(4, c.accuracy * .4)) return; if (s > 0 && m / s < 9) cb(m); } p = { a: c.latitude, o: c.longitude, t }; }, () => cb(null), { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); return () => navigator.geolocation.clearWatch(id); }
+// Health Connect on Android and Apple Health on iPhone, through the open-source @capgo/capacitor-health plugin (MPL-2.0).
+// Samsung Health, Fitbit, Garmin and others save to that store, so one connection covers them.
+const H = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.Health : null; export const native = () => !!H();
+export async function healthConnect() { const p = H(); if (!p) return null; const a = await p.isAvailable(); if (!a.available) return { error: 'Health Connect is missing. Install it from the Play Store.' }; const s = await p.requestAuthorization({ read: ['steps', 'distance', 'heartRate', 'weight', 'workouts'], write: [] }); return s.readAuthorized.includes('steps') ? healthToday() : { error: 'Steps were not allowed.' }; }
+export async function healthToday() { const p = H(); if (!p) return null; const d = new Date(); d.setHours(0, 0, 0, 0); const q = { startDate: d.toISOString(), endDate: new Date().toISOString(), bucket: 'day', aggregation: 'sum' }, { samples } = await p.queryAggregated({ dataType: 'steps', ...q }); return { steps: Math.round(samples.reduce((a, s) => a + s.value, 0)) }; }
